@@ -18,10 +18,11 @@
 
 # codechu-treedata
 
-Stdlib-only N-ary tree data structures — a generic `Node`, traversal,
-search, prune/map/filter, JSON & ASCII & DOT serialization, structural
-diff/merge, and an O(1) lookup index. No domain coupling: works for
-any hierarchy. Python 3.10+.
+Stdlib-only N-ary tree data structures: a generic `Node`, traversal
+(DFS/BFS), search, prune/map/filter, JSON + ASCII + DOT
+serialization, structural diff/merge, and an O(1) lookup index.
+No domain coupling — the `payload` is opaque, works for any
+hierarchy.
 
 ## Install
 
@@ -29,97 +30,73 @@ any hierarchy. Python 3.10+.
 pip install codechu-treedata
 ```
 
-## API
+Python 3.10+. Zero third-party dependencies.
+
+## Quick example
 
 ```python
-from codechu_treedata import (
-    Node, Index,
-    dfs_pre, dfs_post, bfs,
-    find, find_all, find_by_path,
-    prune, map_tree, filter_tree,
-    to_dict, from_dict, to_ascii, to_dot, to_lines,
-    diff, merge,
-)
+from codechu_treedata import Node, dfs_pre, find, to_ascii, diff
 
 root = Node("root", payload=1)
 a = root.add(Node("a", 2))
 a.add(Node("a1", 3))
 root.add(Node("b", 5))
 
-# Traversal
-[n.name for n in dfs_pre(root)]      # ['root', 'a', 'a1', 'b']
-[n.name for n in bfs(root)]          # ['root', 'a', 'b', 'a1']
+[n.name for n in dfs_pre(root)]                    # ['root', 'a', 'a1', 'b']
+find(root, lambda n: n.payload == 3)               # Node('a1')
 
-# Search
-find(root, lambda n: n.payload == 3) # → Node('a1')
-find_by_path(root, ["root", "a", "a1"])
-
-# Mutation
-prune(root, lambda n: n.name == "a")  # in place
-double = map_tree(root, lambda p: (p or 0) * 2)
-
-# Serialization
 print(to_ascii(root))
-to_dict(root)                         # JSON-friendly
-from_dict(d)                          # round-trip
+# root
+# ├── a
+# │   └── a1
+# └── b
 
-# Diff / merge
-diff(old_tree, new_tree)              # [(path, action, payload), …]
-merge(a, b, conflict_resolver=lambda na, nb: max(na.payload, nb.payload))
-
-# O(1) index (snapshot — rebuild after mutations)
-idx = Index(root)
-idx.get("a1")
+diff(old_tree, root)                               # [(path, action, payload), …]
 ```
 
-## Design
+## What you get
 
-- **Pure stdlib.** Zero third-party dependencies.
-- **Generic.** `payload` is opaque — attach any object. The library
-  never inspects it (except for equality in `diff` / `merge`).
-- **Predictable.** Pre-order DFS is the default for `find_all`,
-  `to_lines`, and `Index` insertion order.
-- **Snapshot index.** `Index` is built once; structural changes do
-  not auto-invalidate it. Callers rebuild after mutations. Keeps the
-  read path branch-free.
+- **`Node`** — generic N-ary node with `.name`, `.payload`,
+  `.children`, `.parent`; `add()` returns the inserted child.
+- **Traversal** — `dfs_pre`, `dfs_post`, `bfs`. Pre-order DFS is
+  the family default.
+- **Search** — `find`, `find_all`, `find_by_path`. Predicate is
+  a callable.
+- **Mutation** — `prune`, `map_tree`, `filter_tree`. `map_tree` is
+  out-of-place; `prune` is in-place.
+- **Serialization** — `to_dict` / `from_dict` (JSON-friendly),
+  `to_ascii` (GNU `tree(1)` style), `to_dot` (Graphviz),
+  `to_lines` (one node per line).
+- **`diff` / `merge`** — structural delta and three-way merge
+  with caller-supplied conflict resolver.
+- **`Index`** — O(1) name→node lookup, snapshot semantics
+  (rebuild after mutations; keeps the read path branch-free).
 
-## Tests
+## Read more
 
-```bash
-pip install -e ".[dev]"
-ruff check .
-pytest -q
-```
+- [API reference](docs/API.md) — every public symbol with
+  signatures and edge-case tables.
+- [Changelog](CHANGELOG.md)
 
-## Documentation
-
-- [API reference](docs/API.md) — every public symbol, signatures, edge cases
-
-## Codechu family
-
-Companion libraries from the Codechu Python ecosystem:
+## Family
 
 | Library | Purpose |
 |---------|---------|
-| [codechu-fmt](https://pypi.org/project/codechu-fmt/) | Human-readable formatting — sizes, durations, rates, percent |
-| [codechu-meter](https://pypi.org/project/codechu-meter/) | Timing primitives — Stopwatch, ETA, percentile, histogram |
-| [codechu-spark](https://pypi.org/project/codechu-spark/) | Unicode sparklines, mini bar charts, heatmaps |
-| [codechu-cli](https://pypi.org/project/codechu-cli/) | CLI primitives — colors, progress, spinners, prompts, table |
-| [codechu-events](https://pypi.org/project/codechu-events/) | Thread-safe multi-channel pub/sub bus with replay |
-| [codechu-xdg](https://pypi.org/project/codechu-xdg/) | XDG Base Directory helpers, vendor-namespaced |
-| [codechu-treeviz](https://pypi.org/project/codechu-treeviz/) | Tree visualization — treemap, sunburst, icicle, flame |
-| [codechu-fs](https://pypi.org/project/codechu-fs/) | Filesystem primitives — atomic write, XDG trash, safe walk |
-| [codechu-term](https://pypi.org/project/codechu-term/) | Terminal capability detection, alt buffer, raw mode |
-| [codechu-color](https://pypi.org/project/codechu-color/) | Color palettes, WCAG contrast, color-blind variants |
-| [codechu-log](https://pypi.org/project/codechu-log/) | Structured logging — context, JSON, rotation, redaction |
-| [codechu-i18n](https://pypi.org/project/codechu-i18n/) | Internationalization — locale, plural rules, RTL |
-| [codechu-ipc](https://pypi.org/project/codechu-ipc/) | Local IPC — Unix socket, FIFO, JSON-line protocol |
+| [codechu-treeviz](https://pypi.org/project/codechu-treeviz/) | Treemap + sunburst layouts |
+| [codechu-fs](https://pypi.org/project/codechu-fs/) | Filesystem primitives — atomic write, XDG trash |
+| [codechu-fmt](https://pypi.org/project/codechu-fmt/) | Human-readable sizes, durations, rates |
+| [codechu-cli](https://pypi.org/project/codechu-cli/) | CLI primitives — colors, progress, prompts |
 | [codechu-config](https://pypi.org/project/codechu-config/) | Schema-driven config — atomic save, migrations |
+
+Full ecosystem: [github.com/codechu](https://github.com/codechu).
 
 ## Credits
 
-- Standard tree algorithms; tree printing follows GNU tree(1) convention.
+- Standard tree algorithms; ASCII output follows GNU `tree(1)`
+  convention.
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+Part of [Codechu](https://github.com/codechu).
