@@ -1,12 +1,15 @@
 ```text
-   ┌──────────────────────────────────────────────────┐
-   │  c o d e c h u — t r e e d a t a                 │
-   │       root                                       │
-   │       ├── a                                      │
-   │       │   └── a1                                 │
-   │       └── b                                      │
-   │  ······N-ary trees, in and out of memory········ │
-   └──────────────────────────────────────────────────┘
+━━━━━━━━━━ c o d e c h u  ·  t r e e d a t a ━━━━━━━━━━
+
+   build              traverse              serialize
+   ─────              ────────              ─────────
+   root               root                  root
+   ├── a       →      ├── a       →         ├── a
+   │   └── a1         │   └── a1            │   └── a1
+   └── b              └── b                 └── b
+                                            (dfs_pre / bfs / to_dict / to_dot)
+
+━━━━━━ N-ary trees. opaque payload. zero deps. ━━━━━━
 ```
 
 [![PyPI](https://img.shields.io/pypi/v/codechu-treedata.svg)](https://pypi.org/project/codechu-treedata/)
